@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Письмо на заказ — Ателье</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f9f6f2; /* теплый кремовый */
+            color: #3a2c27;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+            line-height: 1.4;
+        }
+
+        .app-card {
+            max-width: 420px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04), 0 6px 12px rgba(0, 0, 0, 0.03);
+            overflow: hidden;
+            padding: 24px 20px 32px;
+            border: 1px solid #f0e8e0;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 450;
+            letter-spacing: -0.02em;
+            margin-bottom: 8px;
+            color: #2b1e18;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .subhead {
+            font-size: 14px;
+            color: #9b8a7c;
+            margin-bottom: 28px;
+            border-bottom: 1px solid #f0e8e0;
+            padding-bottom: 16px;
+        }
+
+        .step-indicator {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #b6a292;
+            margin-bottom: 18px;
+        }
+
+        .section {
+            margin-bottom: 32px;
+            animation: fade 0.25s ease;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            color: #4a3a32;
+        }
+
+        .option-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            align-items: center;
+        }
+
+        /* Цветовые круги */
+        .color-option {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.15s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            flex-shrink: 0;
+        }
+        .color-option.selected {
+            border: 3px solid #3a2c27;
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+        }
+
+        /* Формы печати */
+        .seal-shape {
+            width: 56px;
+            height: 56px;
+            background: #e0d6cc;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.15s;
+            font-size: 28px;
+        }
+        .seal-shape.selected {
+            border: 2px solid #3a2c27;
+            background: #d4c8bc;
+        }
+
+        .flower-option {
+            padding: 8px 16px;
+            background: #f4efe9;
+            border-radius: 40px;
+            font-size: 14px;
+            cursor: pointer;
+            border: 1.5px solid transparent;
+            transition: all 0.1s;
+        }
+        .flower-option.selected {
+            border-color: #3a2c27;
+            background: #e8ded5;
+            font-weight: 450;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 18px 0 8px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 16px;
+            border: 1.5px solid #e5dbd2;
+            border-radius: 20px;
+            font-family: inherit;
+            font-size: 15px;
+            background: #fdfbf9;
+            resize: vertical;
+            margin: 16px 0 8px;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #9b8a7c;
+        }
+
+        .btn {
+            background: #3a2c27;
+            color: white;
+            border: none;
+            padding: 16px 24px;
+            border-radius: 60px;
+            font-size: 16px;
+            font-weight: 500;
+            width: 100%;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 8px;
+        }
+        .btn-secondary {
+            background: transparent;
+            color: #3a2c27;
+            border: 1.5px solid #d9cdc2;
+            margin-top: 12px;
+        }
+        .btn:hover {
+            background: #2b1e18;
+        }
+
+        .summary-box {
+            background: #f9f5f1;
+            border-radius: 20px;
+            padding: 18px;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .inline-link {
+            color: #5f4a3e;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            font-weight: 450;
+        }
+
+        @keyframes fade {
+            from { opacity: 0.5; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .color-palette {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .small-color {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        .small-color.selected {
+            border: 2.5px solid #2b1e18;
+        }
+    </style>
+</head>
+<body>
+<div class="app-card">
+    <h1>✉️ Письмо в конверте</h1>
+    <div class="subhead">Выберите детали — администратор свяжется с вами</div>
+
+    <!-- ШАГ 1: Цвет конверта -->
+    <div id="step1" class="section">
+        <div class="step-indicator">Шаг 1 / 5</div>
+        <div class="section-title">Цвет конверта</div>
+        <div class="option-grid" id="envelopeColors"></div>
+    </div>
+
+    <!-- ШАГ 2: Сургуч и печать -->
+    <div id="step2" class="section hidden">
+        <div class="step-indicator">Шаг 2 / 5</div>
+        <div class="section-title">Цвет сургуча</div>
+        <div class="option-grid" id="sealColors"></div>
+        
+        <div style="margin: 24px 0 16px;"><div class="section-title">Форма печати</div></div>
+        <div class="option-grid" id="sealShapes"></div>
+        
+        <div class="checkbox-row">
+            <input type="checkbox" id="colorizeSealCheckbox"> 
+            <label for="colorizeSealCheckbox">Разукрасить рисунок печати в другой цвет</label>
+        </div>
+        <div id="sealExtraColorBlock" class="hidden">
+            <div class="section-title" style="font-size: 14px;">Цвет рисунка</div>
+            <div class="option-grid" id="sealPictureColors"></div>
+        </div>
+    </div>
+
+    <!-- ШАГ 3: Цветок -->
+    <div id="step3" class="section hidden">
+        <div class="step-indicator">Шаг 3 / 5</div>
+        <div class="section-title">Цветок на письме</div>
+        <div class="option-grid" id="flowerOptions"></div>
+    </div>
+
+    <!-- ШАГ 4: Лента -->
+    <div id="step4" class="section hidden">
+        <div class="step-indicator">Шаг 4 / 5</div>
+        <div class="section-title">Цвет атласной ленты</div>
+        <div class="option-grid" id="ribbonColors"></div>
+    </div>
+
+    <!-- ШАГ 5: Текст -->
+    <div id="step5" class="section hidden">
+        <div class="step-indicator">Шаг 5 / 5</div>
+        <div class="section-title">Текст письма</div>
+        
+        <div style="display: flex; gap: 10px; margin: 12px 0 8px;">
+            <button id="needHelpBtn" class="flower-option" style="flex:1;">🖋️ Нужна помощь</button>
+            <button id="ownTextBtn" class="flower-option" style="flex:1;">📄 Готовый текст</button>
+        </div>
+        
+        <div id="helpBlock" class="hidden">
+            <div class="summary-box" style="text-align: center;">
+                ✨ Вы перейдёте в чат с администратором, где вместе придумаете текст.<br>
+                <a id="telegramLink" href="https://t.me/your_admin_username" target="_blank" class="inline-link">Открыть Telegram</a>
+                <p style="font-size: 12px; margin-top: 8px; color: #7f6e62;">(замените ссылку на свой username)</p>
+            </div>
+        </div>
+        
+        <div id="ownTextBlock" class="hidden">
+            <textarea id="readyText" placeholder="Вставьте готовый текст письма..."></textarea>
+        </div>
+    </div>
+
+    <!-- Кнопки навигации -->
+    <div style="display: flex; gap: 10px;">
+        <button id="backBtn" class="btn-secondary btn" style="width: auto; padding: 16px 20px;">← Назад</button>
+        <button id="nextBtn" class="btn">Далее</button>
+    </div>
+
+    <!-- Финальная сводка (скрыта до конца) -->
+    <div id="summaryScreen" class="hidden">
+        <div class="step-indicator">✓ Заказ собран</div>
+        <div class="summary-box" id="summaryText"></div>
+        <p style="font-size: 14px; margin: 16px 0; color: #5f4a3e;">Администратор напишет вам в ближайшее время для уточнения оплаты и доставки.</p>
+        <button id="finishResetBtn" class="btn">Оформить ещё одно письмо</button>
+    </div>
+</div>
+
+<script>
+    (function(){
+        "use strict";
+
+        // ---------- ДАННЫЕ ДЛЯ ВЫБОРА ----------
+        const envelopeColorList = ['#F5E6D3','#D4C4B7','#B8A89A','#8B7D6B','#AEC6CF','#E4C2C1','#C1A78B','#6D5E4F'];
+        const sealWaxColors = ['#B22222','#8B0000','#4A2C2A','#D4AF37','#2F4F4F','#6A4E3B'];
+        const sealShapesData = [
+            { icon: '🜁', name: 'Круг' }, { icon: '⬟', name: 'Щит' }, { icon: '🌿', name: 'Ветвь' }, { icon: '✿', name: 'Цветок' }
+        ];
+        const flowerList = ['🌹 Роза', '🌸 Сакура', '🌼 Ромашка', '🌻 Подсолнух', '🌺 Гибискус', '💮 Без цветка'];
+        const ribbonColors = ['#E8D1C5','#D9B8B0','#C5A48A','#A8C3C8','#D1C0A2','#B8A59E'];
+        const extraSealColors = ['#C0A080','#6A8D73','#B56576','#E0B1A8','#D4C4A8'];
+
+        // Состояние выбора
+        let currentStep = 1;
+        const selections = {
+            envelope: envelopeColorList[0],
+            wax: sealWaxColors[0],
+            sealShape: sealShapesData[0],
+            colorizeSeal: false,
+            sealPictureColor: extraSealColors[0],
+            flower: flowerList[0],
+            ribbon: ribbonColors[0],
+            textType: 'help', // 'help' или 'own'
+            ownText: ''
+        };
+
+        // DOM элементы
+        const stepDivs = [null, document.getElementById('step1'), document.getElementById('step2'), document.getElementById('step3'), document.getElementById('step4'), document.getElementById('step5')];
+        const nextBtn = document.getElementById('nextBtn');
+        const backBtn = document.getElementById('backBtn');
+        const summaryScreen = document.getElementById('summaryScreen');
+        const mainSections = document.querySelectorAll('.section:not(.hidden)'); // для скрытия
+        const appCard = document.querySelector('.app-card');
+
+        const envelopeContainer = document.getElementById('envelopeColors');
+        const sealColorsContainer = document.getElementById('sealColors');
+        const sealShapesContainer = document.getElementById('sealShapes');
+        const flowerContainer = document.getElementById('flowerOptions');
+        const ribbonContainer = document.getElementById('ribbonColors');
+        const colorizeCheck = document.getElementById('colorizeSealCheckbox');
+        const extraColorBlock = document.getElementById('sealExtraColorBlock');
+        const sealPictureColorsDiv = document.getElementById('sealPictureColors');
+        const needHelpBtn = document.getElementById('needHelpBtn');
+        const ownTextBtn = document.getElementById('ownTextBtn');
+        const helpBlock = document.getElementById('helpBlock');
+        const ownTextBlock = document.getElementById('ownTextBlock');
+        const readyTextarea = document.getElementById('readyText');
+        const summaryText = document.getElementById('summaryText');
+
+        // Рендер всех опций
+        function renderOptions() {
+            // Конверты
+            envelopeContainer.innerHTML = envelopeColorList.map(c => `<div class="color-option" style="background: ${c};" data-color="${c}"></div>`).join('');
+            // Сургуч
+            sealColorsContainer.innerHTML = sealWaxColors.map(c => `<div class="color-option" style="background: ${c};" data-color="${c}"></div>`).join('');
+            // Формы печати
+            sealShapesContainer.innerHTML = sealShapesData.map((s, idx) => `<div class="seal-shape" data-shape-index="${idx}">${s.icon}</div>`).join('');
+            // Цветы
+            flowerContainer.innerHTML = flowerList.map(f => `<div class="flower-option" data-flower="${f}">${f}</div>`).join('');
+            // Ленты
+            ribbonContainer.innerHTML = ribbonColors.map(c => `<div class="color-option" style="background: ${c};" data-color="${c}"></div>`).join('');
+            // Доп. цвета для рисунка печати
+            sealPictureColorsDiv.innerHTML = extraSealColors.map(c => `<div class="small-color" style="background: ${c};" data-extra-color="${c}"></div>`).join('');
+        }
+
+        // Обновление выделения на основе selections
+        function updateUIFromSelections() {
+            // Envelope
+            document.querySelectorAll('#envelopeColors .color-option').forEach(el => {
+                el.classList.toggle('selected', el.dataset.color === selections.envelope);
+            });
+            // Wax
+            document.querySelectorAll('#sealColors .color-option').forEach(el => {
+                el.classList.toggle('selected', el.dataset.color === selections.wax);
+            });
+            // Seal shape
+            document.querySelectorAll('#sealShapes .seal-shape').forEach((el, idx) => {
+                el.classList.toggle('selected', idx === selections.sealShapeIndex);
+            });
+            // Flower
+            document.querySelectorAll('#flowerOptions .flower-option').forEach(el => {
+                el.classList.toggle('selected', el.dataset.flower === selections.flower);
+            });
+            // Ribbon
+            document.querySelectorAll('#ribbonColors .color-option').forEach(el => {
+                el.classList.toggle('selected', el.dataset.color === selections.ribbon);
+            });
+            // Extra seal color
+            document.querySelectorAll('#sealPictureColors .small-color').forEach(el => {
+                el.classList.toggle('selected', el.dataset.extraColor === selections.sealPictureColor);
+            });
+            
+            colorizeCheck.checked = selections.colorizeSeal;
+            extraColorBlock.classList.toggle('hidden', !selections.colorizeSeal);
+            
+            // text type UI
+            if (selections.textType === 'help') {
+                needHelpBtn.style.background = '#e8ded5'; ownTextBtn.style.background = '#f4efe9';
+                helpBlock.classList.remove('hidden'); ownTextBlock.classList.add('hidden');
+            } else {
+                ownTextBtn.style.background = '#e8ded5'; needHelpBtn.style.background = '#f4efe9';
+                ownTextBlock.classList.remove('hidden'); helpBlock.classList.add('hidden');
+                readyTextarea.value = selections.ownText;
+            }
+        }
+
+        // Сбор индекса формы
+        function getSealShapeIndex() {
+            return sealShapesData.findIndex(s => s.icon === selections.sealShape.icon);
+        }
+
+        // Обработчики кликов по опциям
+        function attachListeners() {
+            envelopeContainer.addEventListener('click', e => {
+                const colorDiv = e.target.closest('[data-color]');
+                if (!colorDiv) return;
+                selections.envelope = colorDiv.dataset.color;
+                updateUIFromSelections();
+            });
+            sealColorsContainer.addEventListener('click', e => {
+                const colorDiv = e.target.closest('[data-color]');
+                if (!colorDiv) return;
+                selections.wax = colorDiv.dataset.color;
+                updateUIFromSelections();
+            });
+            sealShapesContainer.addEventListener('click', e => {
+                const shapeDiv = e.target.closest('[data-shape-index]');
+                if (!shapeDiv) return;
+                const idx = parseInt(shapeDiv.dataset.shapeIndex);
+                selections.sealShape = sealShapesData[idx];
+                updateUIFromSelections();
+            });
+            flowerContainer.addEventListener('click', e => {
+                const flower = e.target.closest('[data-flower]');
+                if (!flower) return;
+                selections.flower = flower.dataset.flower;
+                updateUIFromSelections();
+            });
+            ribbonContainer.addEventListener('click', e => {
+                const colorDiv = e.target.closest('[data-color]');
+                if (!colorDiv) return;
+                selections.ribbon = colorDiv.dataset.color;
+                updateUIFromSelections();
+            });
+            sealPictureColorsDiv.addEventListener('click', e => {
+                const extra = e.target.closest('[data-extra-color]');
+                if (!extra) return;
+                selections.sealPictureColor = extra.dataset.extraColor;
+                updateUIFromSelections();
+            });
+            
+            colorizeCheck.addEventListener('change', e => {
+                selections.colorizeSeal = e.target.checked;
+                updateUIFromSelections();
+            });
+            
+            needHelpBtn.addEventListener('click', () => {
+                selections.textType = 'help';
+                updateUIFromSelections();
+            });
+            ownTextBtn.addEventListener('click', () => {
+                selections.textType = 'own';
+                updateUIFromSelections();
+            });
+            readyTextarea.addEventListener('input', e => {
+                selections.ownText = e.target.value;
+            });
+        }
+
+        // Управление шагами
+        function showStep(step) {
+            for (let i=1; i<=5; i++) stepDivs[i].classList.add('hidden');
+            if (step <=5) stepDivs[step].classList.remove('hidden');
+            summaryScreen.classList.add('hidden');
+            
+            if (step === 5) {
+                nextBtn.textContent = 'Завершить ➔';
+            } else {
+                nextBtn.textContent = 'Далее';
+            }
+            backBtn.style.visibility = step === 1 ? 'hidden' : 'visible';
+            currentStep = step;
+        }
+
+        function generateSummary() {
+            const flowerText = selections.flower;
+            const textInfo = selections.textType === 'help' ? 'Совместное написание (директ)' : `Готовый текст: ${selections.ownText.substring(0,50)}…`;
+            return `✉️ Конверт: ${selections.envelope}  •  Сургуч: ${selections.wax}  
+🔖 Печать: ${selections.sealShape.icon} ${selections.sealShape.name} ${selections.colorizeSeal ? `(рисунок: ${selections.sealPictureColor})` : ''}
+🌸 Цветок: ${flowerText}  •  🎀 Лента: ${selections.ribbon}
+📝 Текст: ${textInfo}`;
+        }
+
+        function nextHandler() {
+            if (currentStep < 5) {
+                showStep(currentStep + 1);
+            } else {
+                // шаг 5 -> завершить: показать сводку
+                if (selections.textType === 'own' && !selections.ownText.trim()) {
+                    alert('Пожалуйста, вставьте текст или выберите помощь.');
+                    return;
+                }
+                // Скрываем шаги, показываем summary
+                for (let i=1; i<=5; i++) stepDivs[i].classList.add('hidden');
+                summaryScreen.classList.remove('hidden');
+                backBtn.style.visibility = 'hidden';
+                nextBtn.style.display = 'none';
+                
+                summaryText.innerText = generateSummary();
+                // Здесь можно отправить данные на сервер или в бота
+                console.log('Заказ:', selections);
+            }
+        }
+
+        function backHandler() {
+            if (currentStep > 1) showStep(currentStep - 1);
+        }
+
+        function resetApp() {
+            selections.envelope = envelopeColorList[0];
+            selections.wax = sealWaxColors[0];
+            selections.sealShape = sealShapesData[0];
+            selections.colorizeSeal = false;
+            selections.sealPictureColor = extraSealColors[0];
+            selections.flower = flowerList[0];
+            selections.ribbon = ribbonColors[0];
+            selections.textType = 'help';
+            selections.ownText = '';
+            updateUIFromSelections();
+            showStep(1);
+            nextBtn.style.display = 'block';
+            backBtn.style.visibility = 'hidden';
+        }
+
+        // Инициализация
+        renderOptions();
+        attachListeners();
+        
+        // Установка начального индекса формы
+        selections.sealShapeIndex = 0;
+        updateUIFromSelections();
+        showStep(1);
+        
+        nextBtn.addEventListener('click', nextHandler);
+        backBtn.addEventListener('click', backHandler);
+        document.getElementById('finishResetBtn').addEventListener('click', resetApp);
+        
+        // Кнопка сброса также возвращает
+        window.resetApp = resetApp;
+    })();
+</script>
+</body>
+</html>
